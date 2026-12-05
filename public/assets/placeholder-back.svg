@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <path d="M200 74 V50 a14 14 0 1 0 -14 -14" fill="none" stroke="#9a9a9a" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M200 74 L110 112 Q102 118 112 120 H288 Q298 118 290 112 Z" fill="#dcb98a"/>
+  <!-- sleeves -->
+  <path d="M120 128 L58 360 L96 376 L150 190 Z" fill="#f6cd48"/>
+  <path d="M280 128 L342 360 L304 376 L250 190 Z" fill="#f6cd48"/>
+  <rect x="48" y="352" width="56" height="36" rx="10" transform="rotate(-14 76 370)" fill="#d9a916"/>
+  <rect x="296" y="352" width="56" height="36" rx="10" transform="rotate(14 324 370)" fill="#d9a916"/>
+  <!-- body -->
+  <path d="M122 126 C150 112 250 112 278 126 L292 410 H108 Z" fill="#f2c230"/>
+  <!-- hood laid flat on the back -->
+  <path d="M148 114 C148 190 252 190 252 114 C240 98 160 98 148 114 Z" fill="#f6cd48"/>
+  <path d="M148 114 C148 190 252 190 252 114" fill="none" stroke="#c99c14" stroke-width="2.5" opacity=".6"/>
+  <!-- print area -->
+  <circle cx="200" cy="262" r="42" fill="none" stroke="#c99c14" stroke-width="3" opacity=".6"/>
+  <rect x="150" y="320" width="100" height="10" rx="5" fill="#c99c14" opacity=".45"/>
+  <rect x="108" y="392" width="184" height="28" rx="9" fill="#d9a916"/>
+  <text x="200" y="486" text-anchor="middle" font-family="Lato, sans-serif" font-size="14" letter-spacing="3" fill="#8d867b">PLACEHOLDER · BACK</text>
+</svg>

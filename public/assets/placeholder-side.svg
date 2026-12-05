@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <!-- hook -->
+  <path d="M200 74 V50 a14 14 0 1 0 -14 -14" fill="none" stroke="#9a9a9a" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- wooden hanger -->
+  <path d="M200 74 L128 112 Q122 118 130 120 H270 Q278 118 272 112 Z" fill="#dcb98a"/>
+  <!-- hood -->
+  <path d="M168 112 C150 118 138 150 146 186 L214 196 C236 170 248 140 238 112 C222 100 190 100 168 112 Z" fill="#f2c230"/>
+  <path d="M188 120 C176 132 174 160 182 184" fill="none" stroke="#c99c14" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  <!-- body (side profile) -->
+  <path d="M152 184 C140 230 140 330 146 408 H236 C236 330 232 240 226 190 Z" fill="#f2c230"/>
+  <!-- sleeve -->
+  <path d="M168 190 C206 196 226 214 230 246 L224 420 C214 430 190 432 176 424 L170 252 Z" fill="#f6cd48"/>
+  <path d="M168 190 C206 196 226 214 230 246 L224 420 C214 430 190 432 176 424 L170 252 Z" fill="none" stroke="#c99c14" stroke-width="2" opacity=".5"/>
+  <!-- cuff + hem -->
+  <rect x="172" y="414" width="56" height="38" rx="10" fill="#d9a916"/>
+  <rect x="146" y="396" width="92" height="22" rx="8" fill="#d9a916" opacity=".9"/>
+  <text x="200" y="486" text-anchor="middle" font-family="Lato, sans-serif" font-size="14" letter-spacing="3" fill="#8d867b">PLACEHOLDER · SIDE</text>
+</svg>

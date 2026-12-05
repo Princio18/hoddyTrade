@@ -1,0 +1,527 @@
+.hero {
+  --slot: clamp(190px, 25vw, 310px);
+  --gap: clamp(26px, 7vw, 100px);
+  --step: calc(var(--slot) + var(--gap));
+  /* distance between the rope's top edge and the hanger's hook */
+  --hook: 14px;
+
+  position: relative;
+  min-height: 100svh;
+  padding-top: 96px;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 22%, rgba(255, 255, 255, 0.55), transparent 70%),
+    linear-gradient(var(--wall-top), var(--wall-bottom));
+}
+
+/* ---------- rope + track ---------- */
+.stage {
+  position: relative;
+  height: calc(var(--slot) * 1.25 + 40px);
+  margin-top: 24px;
+}
+
+.rope {
+  position: absolute;
+  left: -5%;
+  top: 0;
+  z-index: 4;
+  width: 110%;
+  height: 36px;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+.track {
+  position: absolute;
+  top: var(--hook);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: var(--gap);
+  margin: 0 0 0 calc(var(--slot) / -2);
+  padding: 0;
+  list-style: none;
+  transform: translateX(calc(var(--index) * var(--step) * -1));
+  transition: transform 1.3s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.slot {
+  position: relative;
+  flex: 0 0 var(--slot);
+  width: var(--slot);
+  transition: opacity 1.2s ease, transform 1.4s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+.slot.is-away {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--away) * 26px));
+}
+
+/* swing: pivot on the hook */
+.swing,
+.sizer {
+  transform-origin: 50% 0;
+}
+
+.sizer {
+  transition: transform 1s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.flip {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1200px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
+.card {
+  display: block;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pull-img {
+  --lift-y: 0;
+  --lift-blur: 0;
+  --lift-alpha: 0;
+
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: filter 1s ease;
+  /* Shadow scales with the slot width; X/blur shift with the card's side,
+     alpha fades toward the right edge of the rack. */
+  filter: var(--tint)
+    drop-shadow(
+      calc(var(--slot) * (0.0451613 + var(--pos, 0) * 0.03))
+        calc(var(--slot) * (0.0580645 + var(--lift-y)))
+        calc(var(--slot) * (0.04 + var(--pos, 0) * 0.0080645 + var(--lift-blur)))
+        rgba(40, 28, 14, calc(0.27 - var(--pos, 0) * 0.03 - var(--lift-alpha)))
+    );
+}
+
+.flip:hover .pull-img,
+.flip:focus-visible .pull-img {
+  --lift-y: 0.012;
+  --lift-blur: 0.012;
+  --lift-alpha: 0.03;
+}
+
+/* ---------- arrow bubbles ---------- */
+.arrow-btn {
+  position: absolute;
+  top: calc(var(--hook) + var(--slot) * 0.5);
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.62);
+  color: var(--ink);
+  box-shadow: 0 10px 28px rgba(60, 40, 20, 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform 0.7s var(--ease-calm), opacity 0.7s ease, box-shadow 0.7s ease;
+}
+
+.arrow-left {
+  left: clamp(12px, 3.2vw, 56px);
+}
+
+.arrow-right {
+  right: clamp(12px, 3.2vw, 56px);
+}
+
+.arrow-btn:hover:not(:disabled) {
+  transform: scale(1.07);
+  box-shadow: 0 14px 34px rgba(60, 40, 20, 0.2);
+}
+
+.arrow-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- info under the hoodie ---------- */
+.info {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--slot) * 0.42) 20px 84px;
+}
+
+.info-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 540px);
+  text-align: center;
+  animation: riseIn 1.1s var(--ease-calm) both;
+}
+
+.info-panel > * {
+  animation: riseIn 1.1s var(--ease-calm) both;
+}
+.info-panel > :nth-child(2) { animation-delay: 0.08s; }
+.info-panel > :nth-child(3) { animation-delay: 0.16s; }
+.info-panel > :nth-child(4) { animation-delay: 0.24s; }
+.info-panel > :nth-child(5) { animation-delay: 0.32s; }
+.info-panel > :nth-child(6) { animation-delay: 0.4s; }
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.p-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 2rem + 2.2vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-synthesis: none;
+}
+
+.p-brand-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  color: var(--muted);
+}
+
+.p-price {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 12px 0 0;
+  color: var(--ink);
+}
+
+/* Only the amount is set in the display serif; brand and currency stay Lato. */
+.p-amount {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 1.5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-currency {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.p-desc {
+  max-width: 400px;
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #4b463f;
+}
+
+.p-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.p-hint::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--orange);
+  animation: hintPulse 3.2s ease-in-out infinite;
+}
+
+@keyframes hintPulse {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* "Shop the collection" with a small animated arrow in front, no bg/border */
+.shop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  font-size: 0.98rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.shop-arrow {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+.shop-link:hover .shop-arrow {
+  animation-duration: 1.4s;
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(7px); }
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.counter i {
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* ---------- colours ---------- */
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.swatches {
+  display: flex;
+  gap: 18px;
+}
+
+.swatch-name {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.swatch {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.6s var(--ease-calm), box-shadow 0.6s ease;
+}
+
+/* Keep the visible dot at 26px but grow the touch target to 44px. */
+.swatch::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+.swatch:hover {
+  transform: scale(1.12);
+}
+
+.swatch.is-on {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), 0 0 0 3px var(--wall-top), 0 0 0 4.5px var(--ink);
+}
+
+/* ---------- size ---------- */
+.size-block {
+  width: 100%;
+  margin-top: 30px;
+  text-align: left;
+}
+
+.size-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 6px 10px;
+}
+
+.size-label {
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+.size-meta {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.size-pills {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.045);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.size-thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 4);
+  border-radius: 999px;
+  background: var(--ink);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.8s var(--ease-calm);
+}
+
+.size-pills button {
+  position: relative;
+  z-index: 1;
+  height: 48px;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--muted);
+  transition: color 0.6s ease;
+}
+
+.size-pills button.is-on {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ---------- add to bag ---------- */
+.add-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 62px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+  transition: transform 0.7s var(--ease-calm), box-shadow 0.7s ease;
+}
+
+.add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.24);
+}
+
+.add-btn:active {
+  transform: translateY(0);
+}
+
+/* ---------- cursor bubble ---------- */
+.cursor-bubble {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  min-width: 54px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.72);
+  transition: opacity 0.35s ease, transform 0.45s var(--ease-calm);
+}
+
+.cursor-bubble.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-bubble {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    --slot: 58vw;
+    --gap: 18vw;
+    padding-top: 120px;
+  }
+
+  .arrow-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-arrow,
+  .p-hint::before {
+    animation: none;
+  }
+
+  .cursor-bubble {
+    transition: none;
+  }
+}
