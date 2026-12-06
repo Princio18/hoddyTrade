@@ -10,6 +10,7 @@ export default function PullImage({ src, view, alt, style }) {
   return (
     <img
       className="pull-img"
+      data-view={view}
       src={failed ? `/assets/placeholder-${view}.svg` : src}
       alt={alt}
       style={style}

@@ -1,9 +1,13 @@
 .hero {
-  --slot: clamp(190px, 25vw, 310px);
-  --gap: clamp(26px, 7vw, 100px);
+  --slot: clamp(190px, 23vw, 300px);
+  --gap: clamp(16px, 3.6vw, 56px);
   --step: calc(var(--slot) + var(--gap));
-  /* distance between the rope's top edge and the hanger's hook */
-  --hook: 14px;
+  --rope-h: clamp(6px, 0.55vw, 9px);
+  /* move the rope + hoodies up toward the navbar */
+  --rise: 6px;
+  /* rope top -> slot top: the side view's visible hook (1.18% of its height)
+     then lands exactly on the rope's bottom edge. */
+  --hook: calc(var(--rope-h) - var(--slot) * 0.01475);
 
   position: relative;
   min-height: 100svh;
@@ -23,19 +27,21 @@
 
 .rope {
   position: absolute;
-  left: -5%;
-  top: 0;
+  left: 0;
+  top: calc(var(--rise) * -1);
   z-index: 4;
-  width: 110%;
-  height: 36px;
-  object-fit: fill;
+  width: 100%;
+  height: var(--rope-h);
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
   pointer-events: none;
   user-select: none;
 }
 
 .track {
   position: absolute;
-  top: var(--hook);
+  top: calc(var(--hook) - var(--rise));
   left: 50%;
   z-index: 2;
   display: flex;
@@ -45,6 +51,11 @@
   list-style: none;
   transform: translateX(calc(var(--index) * var(--step) * -1));
   transition: transform 1.3s cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+/* Used while the loop jumps back by a whole copy: no animation for that frame. */
+.track.is-snapping {
+  transition: none;
 }
 
 .slot {
@@ -108,11 +119,28 @@
      alpha fades toward the right edge of the rack. */
   filter: var(--tint)
     drop-shadow(
-      calc(var(--slot) * (0.0451613 + var(--pos, 0) * 0.03))
-        calc(var(--slot) * (0.0580645 + var(--lift-y)))
-        calc(var(--slot) * (0.04 + var(--pos, 0) * 0.0080645 + var(--lift-blur)))
-        rgba(40, 28, 14, calc(0.27 - var(--pos, 0) * 0.03 - var(--lift-alpha)))
+      calc(var(--slot) * (0.05 + var(--pos, 0) * 0.03))
+        calc(var(--slot) * (0.07 + var(--lift-y)))
+        calc(var(--slot) * (0.055 + var(--pos, 0) * 0.0080645 + var(--lift-blur)))
+        rgba(40, 28, 14, calc(0.36 - var(--pos, 0) * 0.035 - var(--lift-alpha)))
+    )
+    drop-shadow(
+      calc(var(--slot) * 0.018)
+        calc(var(--slot) * 0.03)
+        calc(var(--slot) * 0.02)
+        rgba(40, 28, 14, 0.12)
     );
+}
+
+/* The focused front/back views have more transparent headroom than the side
+   view: lift each one by its own measured amount so the hook meets the rope
+   in every pose. */
+.pull-img[data-view='front'] {
+  translate: 0 calc(var(--slot) * -0.037);
+}
+
+.pull-img[data-view='back'] {
+  translate: 0 calc(var(--slot) * -0.043);
 }
 
 .flip:hover .pull-img,
@@ -165,7 +193,7 @@
   position: relative;
   display: flex;
   justify-content: center;
-  padding: calc(var(--slot) * 0.42) 20px 84px;
+  padding: calc(var(--slot) * 0.42 - 4px) 20px 84px;
 }
 
 .info-panel {
@@ -253,7 +281,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 18px 0 0;
+  margin: 12px 0 0;
   font-size: 0.8rem;
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -505,7 +533,7 @@
 @media (max-width: 760px) {
   .hero {
     --slot: 58vw;
-    --gap: 18vw;
+    --gap: 10vw;
     padding-top: 120px;
   }
 

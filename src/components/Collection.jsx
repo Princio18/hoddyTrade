@@ -7,9 +7,13 @@ import { ArrowRight, BagIcon, ChevronLeft, ChevronRight } from './Icons.jsx'
 import PullImage from './PullImage.jsx'
 import './Collection.css'
 
-const FOCUS_SCALE = 1.06
+const FOCUS_SCALE = 1.1
 const TURN_HALF_MS = 520 // two halves = ~1s for a full turn
 const SWING_MS = 1150
+
+// Three copies let the rack slide forever: whenever we reach the end of the
+// middle copy we silently jump back by one copy, and the view is identical.
+const loopProducts = [...products, ...products, ...products]
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -215,7 +219,7 @@ function BackInfo({ product, size, setSize, color, setColor, onAdd, added }) {
 export default function Collection() {
   const { add, count } = useCart()
   const { t } = useI18n()
-  const [activeIndex, setActiveIndex] = useState(2)
+  const [activeIndex, setActiveIndex] = useState(products.length + 2)
   const [focusedIndex, setFocusedIndex] = useState(null) // null = nothing opened
   const [view, setView] = useState('side') // side | front | back (focused pull only)
   const [swing, setSwing] = useState({ n: 0, dir: 1 })
@@ -223,12 +227,15 @@ export default function Collection() {
   const [addedId, setAddedId] = useState(null)
   const [announcement, setAnnouncement] = useState('')
   const [bubble, setBubble] = useState(null)
+  const [snapping, setSnapping] = useState(false)
   const lastBubble = useRef({ x: 0, y: 0, turn: false })
   const addedTimer = useRef(null)
   const canHover = useRef(false)
 
-  const last = products.length - 1
-  const focused = focusedIndex === null ? null : products[focusedIndex]
+  const total = products.length
+  const currentIndex = ((activeIndex % total) + total) % total
+  const focused =
+    focusedIndex === null ? null : products[((focusedIndex % total) + total) % total]
   const choice = (id) => choices[id] ?? { size: SIZES[0], color: COLORS[0] }
   const patchChoice = (id, patch) =>
     setChoices((prev) => ({ ...prev, [id]: { ...choice(id), ...patch } }))
@@ -242,10 +249,30 @@ export default function Collection() {
         setView('side')
         return
       }
-      setActiveIndex((i) => Math.min(last, Math.max(0, i + dir)))
+      setActiveIndex((i) => i + dir)
     },
-    [focusedIndex, last],
+    [focusedIndex],
   )
+
+  // After the rack has slid, bring the active slot back inside the middle copy.
+  // The jump covers a whole number of copies, so nothing visibly changes.
+  const handleTrackTransitionEnd = (e) => {
+    if (e.target !== e.currentTarget || e.propertyName !== 'transform') return
+    const normalized = ((activeIndex % total) + total) % total + total
+    if (normalized === activeIndex) return
+    const delta = normalized - activeIndex
+    setSnapping(true)
+    setActiveIndex(normalized)
+    setFocusedIndex((f) => (f === null ? null : f + delta))
+  }
+
+  useLayoutEffect(() => {
+    if (!snapping) return
+    // Hold the "no transition" class long enough for the jump to be painted,
+    // then let the rack animate again.
+    const id = setTimeout(() => setSnapping(false), 60)
+    return () => clearTimeout(id)
+  }, [snapping])
 
   const select = (index) => {
     if (focusedIndex === null) {
@@ -299,9 +326,6 @@ export default function Collection() {
     addedTimer.current = setTimeout(() => setAddedId(null), 1800)
   }
 
-  const atStart = focusedIndex === null && activeIndex === 0
-  const atEnd = focusedIndex === null && activeIndex === last
-
   return (
     <section className="hero">
       <div
@@ -320,10 +344,13 @@ export default function Collection() {
           }}
         />
 
-        <ul className="track">
-          {products.map((p, i) => (
+        <ul
+          className={`track ${snapping ? 'is-snapping' : ''}`}
+          onTransitionEnd={handleTrackTransitionEnd}
+        >
+          {loopProducts.map((p, i) => (
             <PullSlot
-              key={p.id}
+              key={`${p.id}-${i}`}
               product={p}
               index={i}
               activeIndex={activeIndex}
@@ -341,7 +368,6 @@ export default function Collection() {
           type="button"
           className="arrow-btn arrow-left"
           aria-label={t('hero.prev')}
-          disabled={atStart}
           onClick={() => go(-1)}
         >
           <ChevronLeft />
@@ -350,7 +376,6 @@ export default function Collection() {
           type="button"
           className="arrow-btn arrow-right"
           aria-label={t('hero.next')}
-          disabled={atEnd}
           onClick={() => go(1)}
         >
           <ChevronRight />
@@ -388,7 +413,7 @@ export default function Collection() {
           <div className="info-panel idle" key="idle">
             <p className="p-hint">{t('hero.hint')}</p>
             <p className="counter">
-              {pad(activeIndex + 1)} <i /> {pad(products.length)}
+              {pad(currentIndex + 1)} <i /> {pad(total)}
             </p>
           </div>
         )}
