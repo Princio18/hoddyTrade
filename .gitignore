@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .qodo/
+.vercel/
 .env
 .env.*
 *.local
